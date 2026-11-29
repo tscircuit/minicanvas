@@ -196,21 +196,65 @@ export class MiniCanvasContext {
     return [...this.state.dash]
   }
   translate(x: number, y: number) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
     this.state.matrix = multiply(this.state.matrix, [1, 0, 0, 1, x, y])
   }
   scale(x: number, y: number) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
     this.state.matrix = multiply(this.state.matrix, [x, 0, 0, y, 0, 0])
   }
   rotate(angle: number) {
+    if (!Number.isFinite(angle)) return
     const c = Math.cos(angle),
       s = Math.sin(angle)
     this.state.matrix = multiply(this.state.matrix, [c, s, -s, c, 0, 0])
   }
   transform(...matrix: Matrix) {
+    if (!matrix.every(Number.isFinite)) return
     this.state.matrix = multiply(this.state.matrix, matrix)
   }
-  setTransform(...matrix: Matrix) {
-    this.state.matrix = [...matrix]
+  setTransform(matrix?: {
+    a?: number
+    b?: number
+    c?: number
+    d?: number
+    e?: number
+    f?: number
+  }): void
+  setTransform(...matrix: Matrix): void
+  setTransform(
+    first:
+      | number
+      | {
+          a?: number
+          b?: number
+          c?: number
+          d?: number
+          e?: number
+          f?: number
+        } = {},
+    ...rest: number[]
+  ) {
+    const next: Matrix =
+      typeof first === "number"
+        ? [
+            first,
+            rest[0] ?? NaN,
+            rest[1] ?? NaN,
+            rest[2] ?? NaN,
+            rest[3] ?? NaN,
+            rest[4] ?? NaN,
+          ]
+        : [
+            first.a ?? 1,
+            first.b ?? 0,
+            first.c ?? 0,
+            first.d ?? 1,
+            first.e ?? 0,
+            first.f ?? 0,
+          ]
+    if (!next.every(Number.isFinite)) return
+    this.state.matrix = next
   }
   resetTransform() {
     this.state.matrix = identity()

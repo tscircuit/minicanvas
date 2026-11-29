@@ -20,7 +20,7 @@ export function multiply(a: Matrix, b: Matrix): Matrix {
 }
 export function inverse(m: Matrix): Matrix | null {
   const d = m[0] * m[3] - m[1] * m[2]
-  return Math.abs(d) < 1e-15
+  return !Number.isFinite(d) || Math.abs(d) < 1e-15
     ? null
     : [
         m[3] / d,
