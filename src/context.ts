@@ -287,6 +287,9 @@ export class MiniCanvasContext {
     } else {
       delta = -delta >= tau ? -tau : -(((-delta % tau) + tau) % tau)
     }
+    // Like browsers, angles a nonzero multiple of 2π apart sweep a full turn
+    // in either direction, e.g. arc(x, y, r, 0, 2 * Math.PI, true).
+    if (delta === 0 && end !== start) delta = ccw ? -tau : tau
     const m = this.state.matrix,
       scale = Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])),
       r = Math.max(rx, ry) * scale
