@@ -283,9 +283,13 @@ export class MiniCanvasContext {
     const tau = 2 * Math.PI
     let delta = end - start
     if (!ccw) {
-      delta = delta >= tau ? tau : ((delta % tau) + tau) % tau
+      if (delta >= tau) delta = tau
+      else if (delta <= -tau) delta = tau
+      else if (delta < 0) delta = ((delta % tau) + tau) % tau
     } else {
-      delta = -delta >= tau ? -tau : -(((-delta % tau) + tau) % tau)
+      if (delta <= -tau) delta = -tau
+      else if (delta >= tau) delta = -tau
+      else if (delta > 0) delta = ((delta % tau) - tau) % tau
     }
     const m = this.state.matrix,
       scale = Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])),
