@@ -330,3 +330,21 @@ test("offscreen pattern layer compared to native canvas", () => {
     { name: "offscreen-pattern-compositing" },
   )
 })
+
+for (const [label, start, end, ccw] of [
+  ["anticlockwise", 0, 2 * Math.PI, true],
+  ["clockwise", 0, -2 * Math.PI, false],
+] as const) {
+  test(`a full turn ${label} arc draws a complete circle`, () => {
+    const canvas = compareDrawing(
+      (c) => {
+        c.fillStyle = "#1864ab"
+        c.beginPath()
+        c.arc(64, 64, 50, start, end, ccw)
+        c.fill()
+      },
+      { name: `arc-full-turn-${label}` },
+    )
+    expect(canvas.getContext("2d").getImageData(64, 64, 1, 1).data[3]).toBe(255)
+  })
+}
