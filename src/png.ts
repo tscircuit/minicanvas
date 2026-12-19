@@ -30,6 +30,15 @@ export function encodePng({
   height: number
   data: Uint8ClampedArray
 }): Uint8Array {
+  if (
+    !Number.isInteger(width) ||
+    !Number.isInteger(height) ||
+    width < 1 ||
+    height < 1
+  )
+    throw new RangeError("PNG dimensions must be positive integers")
+  if (data.length < width * height * 4)
+    throw new RangeError("PNG RGBA buffer is smaller than width * height * 4")
   const rows = new Uint8Array(height * (width * 4 + 1))
   for (let y = 0; y < height; y++)
     rows.set(

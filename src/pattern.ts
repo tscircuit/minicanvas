@@ -52,15 +52,23 @@ export class MiniCanvasPattern {
       d?: number
       e?: number
       f?: number
+      m11?: number
+      m12?: number
+      m21?: number
+      m22?: number
+      m41?: number
+      m42?: number
     } = {},
   ) {
-    this.matrix = [
-      matrix.a ?? 1,
-      matrix.b ?? 0,
-      matrix.c ?? 0,
-      matrix.d ?? 1,
-      matrix.e ?? 0,
-      matrix.f ?? 0,
+    const next: Matrix = [
+      matrix.a ?? matrix.m11 ?? 1,
+      matrix.b ?? matrix.m12 ?? 0,
+      matrix.c ?? matrix.m21 ?? 0,
+      matrix.d ?? matrix.m22 ?? 1,
+      matrix.e ?? matrix.m41 ?? 0,
+      matrix.f ?? matrix.m42 ?? 0,
     ]
+    if (!next.every(Number.isFinite)) return
+    this.matrix = next
   }
 }

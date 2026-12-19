@@ -97,7 +97,8 @@ export class MiniCanvas {
     return encodePng(this.toImageData())
   }
   toDataURL(type = "image/png") {
-    if (type !== "image/png") throw new Error("Only image/png is supported")
+    if (type.trim().toLowerCase() !== "image/png")
+      throw new Error("Only image/png is supported")
     return "data:image/png;base64," + toBase64(this.toPng())
   }
 }

@@ -24,9 +24,25 @@ const named: Record<string, string> = {
   gold: "#ffd700",
 }
 const clamp = (n: number) => Math.max(0, Math.min(1, n))
+const NUMBER_OR_PERCENT = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?%?$/i
+
+function parseRgbChannel(
+  token: string,
+  index: number,
+  originalInput: string,
+): number {
+  if (!NUMBER_OR_PERCENT.test(token))
+    throw new Error(`Invalid color: ${originalInput}`)
+  const isPercent = token.endsWith("%")
+  const numeric = Number(isPercent ? token.slice(0, -1) : token)
+  if (!Number.isFinite(numeric))
+    throw new Error(`Invalid color: ${originalInput}`)
+  return clamp(numeric / (isPercent ? 100 : index < 3 ? 255 : 1))
+}
+
 export function parseColor(input: string): Color {
   let value = input.trim().toLowerCase()
-  value = named[value] ?? value
+  if (Object.hasOwn(named, value)) value = named[value]
   if (/^#[a-f\d]{3,4}$/.test(value))
     value = "#" + [...value.slice(1)].map((c) => c + c).join("")
   if (/^#[a-f\d]{6}([a-f\d]{2})?$/.test(value))
@@ -38,14 +54,30 @@ export function parseColor(input: string): Color {
     ]
   const rgb = value.match(/^rgba?\(([^)]+)\)$/)
   if (rgb) {
-    const parts = rgb[1].split(/[\s,/]+/).filter(Boolean)
+    const body = rgb[1].trim()
+    let parts: string[]
+    if (body.includes(",")) {
+      if (body.includes("/")) throw new Error(`Invalid color: ${input}`)
+      parts = body.split(",").map((part) => part.trim())
+      if (parts.some((part) => part.length === 0))
+        throw new Error(`Invalid color: ${input}`)
+    } else {
+      const slashParts = body.split("/")
+      if (slashParts.length > 2) throw new Error(`Invalid color: ${input}`)
+      const colorParts = slashParts[0].trim().split(/\s+/).filter(Boolean)
+      if (colorParts.length !== 3) throw new Error(`Invalid color: ${input}`)
+      if (slashParts.length === 2) {
+        const alphaPart = slashParts[1].trim()
+        if (!alphaPart || /\s/.test(alphaPart))
+          throw new Error(`Invalid color: ${input}`)
+        parts = [...colorParts, alphaPart]
+      } else {
+        parts = colorParts
+      }
+    }
     if (parts.length < 3 || parts.length > 4)
       throw new Error(`Invalid color: ${input}`)
-    const channels = parts.map((v, i) =>
-      clamp(parseFloat(v) / (v.endsWith("%") ? 100 : i < 3 ? 255 : 1)),
-    )
-    if (channels.some((n) => !Number.isFinite(n)))
-      throw new Error(`Invalid color: ${input}`)
+    const channels = parts.map((v, i) => parseRgbChannel(v, i, input))
     return [channels[0], channels[1], channels[2], channels[3] ?? 1]
   }
   throw new Error(
